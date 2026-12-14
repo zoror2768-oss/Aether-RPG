@@ -1,0 +1,28 @@
+AETHER RPG — BETA 1.0
+
+O que esta beta já permite testar:
+- Todas as gamepasses liberadas localmente (Premium, Elite, Legendary e God).
+- 10 classes comuns e seleção direta das 3 classes secretas para testes.
+- 6 raças, 5 talentos iniciais e seis elementos.
+- Níveis de 1 a 1000, ranks F a SS e multiplicadores multiplicativos.
+- Treinamento individual de atributos, evolução automática e habilidades.
+- Avanço de tempo em blocos de 3 ou 6 meses.
+- Exploração, combate tático básico, inventário, equipamentos simples e livros lendários.
+- Salvamento local no dispositivo.
+
+IMPORTANTE:
+Esta é uma beta de protótipo. Ainda não contém o conteúdo completo prometido:
+missões longas, todas as árvores exclusivas, 10 classes lendárias plenamente funcionais,
+sistema profundo de crafting, balanceamento de progressão, mapas e chefes.
+As gamepasses são apenas flags locais de teste; não há pagamentos nem loja real.
+O APK precisa ser compilado na nuvem pelo GitHub Actions.
+
+COMO GERAR O APK PELO ANDROID:
+1. Crie/entre em uma conta em github.com.
+2. Crie um repositório chamado AetherRPG-Beta1.
+3. Extraia este ZIP no celular.
+4. Envie o conteúdo da pasta AetherRPG-Beta1 para a raiz do repositório.
+5. Abra Actions e habilite os workflows, se solicitado.
+6. Execute "Build Aether RPG Beta APK" em Run workflow.
+7. Quando terminar, abra a execução e baixe o Artifact "AetherRPG-Beta1-debug-apk".
+8. Extraia o APK do arquivo baixado e instale no Android.

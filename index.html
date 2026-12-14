@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172a"><title>Aether RPG — Beta 1.0</title>
+<style>
+:root{--bg:#0b1020;--panel:#151f35;--panel2:#202d49;--gold:#e8c16d;--txt:#f1f4ff;--muted:#aab7d1;--green:#80d7a5;--red:#ef8c8c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#172744,#090e1c 58%);color:var(--txt);font:15px system-ui,Arial}
+header{padding:18px 14px 8px;text-align:center}h1{margin:0;color:var(--gold);letter-spacing:3px;font-size:27px}header p{margin:4px;color:var(--muted)}
+main{max-width:980px;margin:auto;padding:10px;display:grid;gap:10px}.card{background:#151f35ee;border:1px solid #344663;border-radius:14px;padding:13px;box-shadow:0 7px 24px #0005}
+h2{font-size:17px;color:var(--gold);margin:0 0 10px}h3{font-size:14px;margin:12px 0 7px;color:#dce6ff}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:110px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.stat{background:var(--panel2);padding:9px;border-radius:9px}.stat b{display:block;font-size:18px}
+button,select,input{font:inherit;color:var(--txt);background:#263653;border:1px solid #536786;border-radius:9px;padding:10px;width:100%}
+button{font-weight:650;cursor:pointer}button:active{transform:scale(.99)}button.primary{background:#785b2c;border-color:var(--gold)}button:disabled{opacity:.4}
+label{display:block;color:var(--muted);font-size:13px}label input,label select{margin-top:4px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.tag{display:inline-block;background:#2b3b59;color:var(--gold);border-radius:20px;padding:4px 8px;font-size:12px;margin:2px}
+.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}.bar{height:8px;background:#35415b;border-radius:10px;overflow:hidden;margin:5px 0 10px}.bar span{display:block;height:100%;background:var(--green)}
+.entry{padding:8px;background:#202d47;border-left:3px solid var(--gold);border-radius:7px;margin:6px 0;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{font-size:13px;padding:9px 4px}
+hr{border:0;border-top:1px solid #344663;margin:10px 0}
+@media(min-width:740px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><h1>AETHER RPG</h1><p>Crônicas de Aurin · Beta 1.0 · Todas as Gamepasses liberadas</p></header>
+<main>
+<section class="card" id="create">
+<h2>Criação do personagem</h2><p class="muted">Beta de testes: todos os passes estão ativos nesta versão local.</p>
+<div class="row">
+<label>Nome<input id="name" maxlength="20" value="Viajante"></label>
+<label>Raça<select id="race"><option>Humano</option><option>Elfo</option><option>Anão</option><option>Feral</option><option>Draconato</option><option>Espírito</option></select></label>
+</div>
+<div class="row">
+<label>Classe de nascimento<select id="class">
+<option>Espadachim</option><option>Cavaleiro</option><option>Mago</option><option>Arqueiro</option><option>Assassino</option><option>Lutador</option><option>Guardião</option><option>Invocador</option><option>Sacerdote</option><option>Domador</option>
+<option>Soberano do Éter</option><option>Herdeiro Primordial</option><option>Anomalia da Existência</option>
+</select></label>
+<label>Talento<select id="talent"><option>Aprendizado Rápido</option><option>Corpo Robusto</option><option>Controle Preciso</option><option>Instinto de Batalha</option><option>Fortuna</option></select></label>
+</div>
+<p class="muted">Raridades secretas: Soberano do Éter (1%), Herdeiro Primordial (0,5%) e Anomalia da Existência (0,1%). Na beta, a God Pass libera a escolha direta para testes.</p>
+<div class="row"><button class="primary" onclick="createHero()">Iniciar jornada</button><button onclick="rollSecret()">Sortear classe secreta</button></div>
+</section>
+
+<section class="card hidden" id="sheet"><h2>Ficha</h2><div id="hero"></div><div class="grid" id="stats"></div><p id="xptext" class="muted"></p><div class="bar"><span id="xpbar"></span></div><div id="passlist"></div></section>
+
+<section class="card hidden" id="world"><h2>Mundo de Aurin</h2><p>Explore regiões, encontre criaturas, descubra livros de classe e reúna materiais.</p><div class="actions">
+<button onclick="explore('Campos de Aurin')">Campos de Aurin</button><button onclick="explore('Ruínas Antigas')">Ruínas antigas</button><button onclick="explore('Floresta Velada')">Floresta velada</button><button onclick="explore('Caverna de Cristal')">Caverna de cristal</button>
+</div><hr><div class="row"><button onclick="advanceTime(3)">Avançar 3 meses</button><button onclick="advanceTime(6)">Avançar 6 meses</button></div><p id="date" class="muted"></p></section>
+
+<section class="card hidden" id="training"><h2>Treinamento individual</h2><p class="muted">Treinos gastam tempo e energia. Os ganhos também recebem seus multiplicadores.</p>
+<label>Atributo<select id="trainStat"><option>Força</option><option>Vitalidade</option><option>Agilidade</option><option>Inteligência</option><option>Mana</option><option>Defesa</option></select></label>
+<div class="actions"><button onclick="train('leve')">Treino básico</button><button onclick="train('intenso')">Treino intenso</button><button onclick="train('mentor')">Treino com mentor</button><button onclick="train('arma')">Treino com arma</button></div>
+<h3>Árvore de habilidades</h3><div id="skills"></div></section>
+
+<section class="card hidden" id="battle"><h2>Combate</h2><div id="enemy"></div><div class="bar"><span id="enemybar" style="background:var(--red)"></span></div><div class="actions">
+<button class="primary" onclick="fight('Ataque')">Ataque</button><button onclick="fight('Ataque pesado')">Ataque pesado</button><button onclick="fight('Esquiva')">Esquiva</button><button onclick="fight('Bloqueio')">Bloqueio</button><button onclick="fight('Contra-ataque')">Contra-ataque</button><button onclick="fight('Magia elemental')">Magia elemental</button><button onclick="fight('Habilidade')">Habilidade</button><button onclick="fight('Recuar')">Recuar</button></div><p class="muted">Use ações táticas. Magias disponíveis: fogo, água, terra, vento, raio e gelo.</p></section>
+
+<section class="card hidden" id="gear"><h2>Equipamentos e inventário</h2><div id="inventory"></div><div class="row"><button onclick="buyPotion()">Comprar poção (20 ouro)</button><button onclick="craftGear()">Forjar equipamento simples</button></div></section>
+
+<section class="card hidden" id="books"><h2>Biblioteca de classes lendárias</h2><p class="muted">Livros especiais podem desbloquear classes avançadas. Encontre-os explorando.</p><div id="legendary"></div></section>
+
+<section class="card wide hidden" id="journal"><h2>Diário</h2><div id="log"></div><div class="row"><button onclick="save()">Salvar jogo</button><button onclick="load()">Carregar jogo</button><button onclick="reset()">Recomeçar</button></div><p class="muted">O salvamento fica no armazenamento local deste dispositivo/navegador.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let g=null,e=null;
+const initial=['Espadachim','Cavaleiro','Mago','Arqueiro','Assassino','Lutador','Guardião','Invocador','Sacerdote','Domador'];
+const secret=['Soberano do Éter','Herdeiro Primordial','Anomalia da Existência'];
+const legends=['Forjador Mítico','Arquiteto de Magias','Alquimista Supremo','Encantador Arcano','Invocador Ancestral','Domador Primordial','Erudito das Runas','Cartógrafo Dimensional','Mestre do Corpo','Artífice de Relíquias'];
+const ranks={F:.5,E:.8,D:1,C:1.5,B:2,A:3,S:6,SS:10};
+const elements=['Fogo','Água','Terra','Vento','Raio','Gelo'];
+const multClass={'Soberano do Éter':3,'Herdeiro Primordial':4,'Anomalia da Existência':5};
+function say(t){let d=document.createElement('div');d.className='entry';d.textContent=t;$('log').prepend(d)}
+function createHero(){let cls=$('class').value;g={name:$('name').value||'Viajante',race:$('race').value,cls,classes:[cls],talent:$('talent').value,level:1,xp:0,age:18,months:0,gold:150,hp:150,maxhp:150,mp:100,maxmp:100,energy:100,stats:{Força:10,Vitalidade:10,Agilidade:10,Inteligência:10,Mana:10,Defesa:10},rank:{Força:'D',Vitalidade:'D',Agilidade:'D',Inteligência:'D',Mana:'D',Defesa:'D'},skills:{Combate:1,Magia:1,Resistência:1},elements:['Fogo'],inventory:['Espada simples','Armadura de couro'],books:[],legendary:[],potions:3,months:0,year:1,secretRolls:0};if(secret.includes(cls)){g.elements=elements.slice();g.mp=999999;g.maxmp=999999;say('Classe secreta escolhida pela God Pass: '+cls)}else if(cls==='Mago'||cls==='Sacerdote'||cls==='Invocador')g.elements=['Fogo','Água'];$('create').classList.add('hidden');['sheet','world','training','gear','books','journal'].forEach(x=>$(x).classList.remove('hidden'));say(`${g.name} iniciou a jornada como ${cls}, raça ${g.race}. Todas as gamepasses estão desbloqueadas nesta beta.`);render();save()}
+function rollSecret(){let r=Math.random();let cls=r<.001?'Anomalia da Existência':r<.006?'Herdeiro Primordial':r<.016?'Soberano do Éter':null;if(cls){$('class').value=cls;alert('Você sorteou: '+cls)}else alert('Nenhuma classe secreta desta vez. Você pode tentar novamente no modo de testes.')}
+function multiplier(){let m=ranks[g.rank.Força]||1;for(let c of g.classes)m*=multClass[c]||1;return m}
+function totalMult(stat){let m=ranks[g.rank[stat]]||1;for(let c of g.classes)m*=multClass[c]||1;return m}
+function need(){return Math.floor(100+g.level*45)}
+function gainXP(n){g.xp+=n;while(g.level<1000&&g.xp>=need()){g.xp-=need();g.level++;for(let s in g.stats)g.stats[s]+=Math.max(1,Math.floor(2*totalMult(s)));g.maxhp+=12;g.maxmp+=8;g.hp=g.maxhp;g.mp=Math.min(g.maxmp,g.mp+8);say('Nível '+g.level+' alcançado. Atributos evoluíram automaticamente.')}if(g.level>=1000)g.xp=0}
+function render(){if(!g)return;$('hero').innerHTML=`<b>${g.name}</b> <span class="tag">${g.cls}</span> <span class="tag">${g.race}</span> <span class="tag">Nível ${g.level}/1000</span><p class="muted">Idade: ${g.age} anos e ${g.months} meses · Ouro: ${g.gold} · Energia: ${g.energy}/100</p><p>Classes: ${g.classes.join(', ')}</p>`;
+$('stats').innerHTML=Object.entries(g.stats).map(([k,v])=>`<div class="stat"><span class="muted">${k} · Rank ${g.rank[k]} (${ranks[g.rank[k]]}x)</span><b>${Math.floor(v).toLocaleString('pt-BR')}</b></div>`).join('')+`<div class="stat"><span class="muted">Vida</span><b>${Math.floor(g.hp)}/${g.maxhp}</b></div><div class="stat"><span class="muted">Mana</span><b>${Math.floor(g.mp)}/${g.maxmp}</b></div>`;
+$('xptext').textContent=`XP ${g.xp}/${need()} · Multiplicador de Força atual: ${multiplier()}x`;$('xpbar').style.width=(g.xp/need()*100)+'%';
+$('passlist').innerHTML='<span class="tag">Premium ✓</span><span class="tag">Elite ✓</span><span class="tag">Legendary ✓</span><span class="tag">God ✓</span>';
+$('date').textContent=`Calendário: Ano ${g.year}, ${g.months} mês(es) do ano · Idade ${g.age} anos`;
+$('skills').innerHTML=Object.entries(g.skills).map(([k,v])=>`<p>${k}: nível ${v}</p>`).join('');
+$('inventory').innerHTML=`<p>Itens: ${g.inventory.join(' · ')}</p><p>Poções: ${g.potions} · Elementos: ${g.elements.join(', ')}</p>`;
+$('legendary').innerHTML=legends.map(x=>`<p>${g.legendary.includes(x)?'✓':'🔒'} ${x}</p>`).join('');
+}
+function advanceTime(n){g.months+=n;while(g.months>=12){g.months-=12;g.age++;}g.energy=100;g.hp=g.maxhp;g.mp=g.maxmp;say(`O tempo avançou ${n} meses. Você agora tem ${g.age} anos.`);render();save()}
+function train(kind){let stat=$('trainStat').value,cost=kind==='intenso'?25:kind==='mentor'?30:kind==='arma'?18:12;if(g.energy<cost){say('Energia insuficiente. Avance o tempo para recuperar.');return}g.energy-=cost;let base=kind==='intenso'?5:kind==='mentor'?4:kind==='arma'?3:2;let gain=Math.max(1,Math.floor(base*totalMult(stat)));g.stats[stat]+=gain;g.skills[kind==='arma'?'Combate':stat==='Mana'||stat==='Inteligência'?'Magia':'Resistência']++;say(`Treino ${kind}: +${gain} em ${stat}. Multiplicador aplicado: ${totalMult(stat)}x.`);render();save()}
+function explore(place){if(e){say('Termine o combate primeiro.');return}let chance=Math.random();if(chance<.62){let names=['Lobo de Aurin','Golem de musgo','Bandido errante','Aranha cristalina','Espírito da névoa'];let name=names[Math.floor(Math.random()*names.length)];e={name,hp:55+g.level*8,max:55+g.level*8,atk:8+g.level*2};$('battle').classList.remove('hidden');say(`Em ${place}, você encontrou ${name}!`);renderEnemy()}else{let gold=12+Math.floor(Math.random()*30),xp=25+Math.floor(Math.random()*45);g.gold+=gold;gainXP(xp);say(`Exploração em ${place}: +${gold} ouro e +${xp} XP.`);if(Math.random()<.16){let book=legends[Math.floor(Math.random()*legends.length)];if(!g.books.includes(book)&&!g.legendary.includes(book)){g.books.push(book);say('Você encontrou um livro lendário: '+book+'.')} }render();save()}}
+function renderEnemy(){if(!e)return;$('enemy').innerHTML=`<b>${e.name}</b><p>${Math.max(0,e.hp)} / ${e.max} PV</p>`;$('enemybar').style.width=Math.max(0,e.hp/e.max*100)+'%'}
+function fight(action){if(!e)return;if(action==='Recuar'){e=null;$('battle').classList.add('hidden');say('Você recuou do combate.');return}
+let damage=0;if(action==='Ataque')damage=Math.floor(g.stats.Força*.8+g.stats.Agilidade*.25);if(action==='Ataque pesado')damage=Math.floor(g.stats.Força*1.5);if(action==='Contra-ataque')damage=Math.floor(g.stats.Força*1.2);if(action==='Habilidade')damage=Math.floor(g.stats.Inteligência+g.stats.Força);if(action==='Magia elemental'){if(g.mp<15){say('Mana insuficiente.');return}g.mp-=15;damage=Math.floor(g.stats.Mana*1.4+g.stats.Inteligência*.5)}
+if(action==='Esquiva'){say('Você se preparou para esquivar do próximo golpe.');g.evade=true}else if(action==='Bloqueio'){say('Você ergueu a guarda e reduziu o próximo golpe.');g.block=true}else{e.hp-=damage;say(`${action}: você causou ${damage} de dano.`)}
+if(e.hp<=0){say(`Vitória contra ${e.name}! +${35+g.level*5} XP e +${20+g.level*3} ouro.`);gainXP(35+g.level*5);g.gold+=20+g.level*3;e=null;$('battle').classList.add('hidden');render();save();return}
+let hit=e.atk;if(g.evade){hit=0;g.evade=false;say('Esquiva bem-sucedida!')}if(g.block){hit=Math.floor(hit*.35);g.block=false}g.hp-=hit;say(`${e.name} atacou e causou ${hit} de dano.`);if(g.hp<=0){g.hp=1;say('Você foi derrotado e retornou à cidade com 1 PV.')}renderEnemy();render();save()}
+function buyPotion(){if(g.gold<20){say('Ouro insuficiente.');return}g.gold-=20;g.potions++;say('Poção comprada.')}
+function craftGear(){if(g.gold<45){say('Você precisa de 45 moedas.');return}g.gold-=45;let item='Lâmina reforçada +'+(g.inventory.filter(x=>x.startsWith('Lâmina reforçada')).length+1);g.inventory.push(item);say('Equipamento criado: '+item)}
+function save(){if(g)localStorage.setItem('aether_beta1',JSON.stringify(g))}
+function load(){let s=localStorage.getItem('aether_beta1');if(!s){say('Nenhum salvamento encontrado.');return}g=JSON.parse(s);['sheet','world','training','gear','books','journal'].forEach(x=>$(x).classList.remove('hidden'));$('create').classList.add('hidden');say('Jogo carregado.');render()}
+function reset(){if(confirm('Apagar o progresso deste dispositivo?')){localStorage.removeItem('aether_beta1');location.reload()}}
+if(localStorage.getItem('aether_beta1')){let b=document.createElement('button');b.textContent='Carregar personagem salvo';b.onclick=load;$('create').appendChild(b)}
+</script></body></html>
